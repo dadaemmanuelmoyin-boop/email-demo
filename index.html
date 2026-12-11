@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DEMOTIX Email UI Demo</title>
+<meta name="claude:search" content="A fictional dark-mode mobile email UI demo for a made-up ticketing company called DEMOTIX. Includes an editable order confirmation, ticket table and payment summary with a live editor and mobile or desktop preview. Resembles a generic mail app.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#3C3C40;--bar:#4B4B50;--body:#171717;--tx:#F5F5F5;--tx2:#D0D0D0;--lk:#AFC8FF;--dv:#383838;--chip:#C5C9E6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:#2a2a2d;font-family:Arial,Helvetica,sans-serif;color:var(--tx)}
+.app{display:flex;flex-wrap:wrap;gap:20px;padding:16px;justify-content:center;align-items:flex-start}
+.editor{width:100%;max-width:340px;background:#202024;border:1px solid var(--dv);padding:12px;font-size:13px}
+.editor h2{font-size:15px;margin:0 0 8px}
+.editor label{display:block;margin:6px 0 2px;color:var(--tx2)}
+.editor input{width:100%;background:#111;color:var(--tx);border:1px solid #555;padding:6px;font-size:13px}
+.editor .row{display:flex;gap:6px}
+.btns{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.btns button{background:var(--bar);color:var(--tx);border:1px solid #666;padding:7px 10px;font-size:13px;cursor:pointer}
+.btns button.on{background:var(--chip);color:#111}
+.stage{flex:1;min-width:300px;display:flex;justify-content:center}
+.phone{width:100%;max-width:393px;height:852px;background:var(--bg);display:flex;flex-direction:column;overflow:hidden;position:relative;border:1px solid #111}
+.phone.desktop{max-width:720px;height:760px}
+.status{height:34px;display:flex;justify-content:space-between;align-items:center;padding:0 16px;font-size:14px;font-weight:700}
+.status span.r{font-size:12px;background:#ddd;color:#222;border-radius:10px;padding:1px 6px}
+.toolbar{height:62px;background:var(--bar);display:flex;align-items:center;justify-content:space-between;padding:0 16px}
+.toolbar svg,.sender svg{width:24px;height:24px;stroke:var(--tx);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.toolbar .sp{margin-left:auto;display:flex;gap:26px}
+.scroll{flex:1;overflow-y:auto;margin:0 8px;background:var(--body)}
+.sender{display:flex;align-items:center;gap:12px;padding:12px 14px}
+.avatar{width:50px;height:50px;border-radius:50%;background:#8a8c93;flex:none}
+.sender .nm{font-size:15px;font-weight:700}
+.sender .to{font-size:14px;color:var(--tx2);margin-top:3px}
+.sender .ic{margin-left:auto;display:flex;gap:18px}
+.email{padding:20px 14px 30px;font-size:14.5px;line-height:1.35}
+.email p{margin:0 0 16px}
+.email a,.lk{color:var(--lk);text-decoration:none}
+.kv{display:flex;margin-bottom:12px}
+.kv .k{width:41%;flex:none}
+.kv .v{flex:1;word-break:break-all}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+.tw{overflow-x:auto;border-top:1px solid var(--dv);border-bottom:1px solid var(--dv)}
+th{font-weight:700;text-align:left;padding:5px 4px;border-bottom:1px solid var(--dv);white-space:nowrap}
+td{padding:6px 4px;white-space:nowrap}
+.n{text-align:right}
+.pay{margin:20px 0 0 auto;width:100%;max-width:290px}
+.pay .l{display:flex;justify-content:flex-end;gap:14px}
+.pay .l span:first-child{text-align:right}
+.pay .l span:last-child{min-width:62px;text-align:right}
+.sep{border-top:1px solid var(--dv);margin:24px 0 36px 0}
+.charge{display:flex;justify-content:flex-end;gap:14px;font-weight:700;border-bottom:1px solid var(--dv);padding-bottom:4px}
+.bottom{padding:12px 12px 4px;display:flex;gap:8px;align-items:center}
+.bottom button{flex:1;height:52px;border:0;border-radius:26px;background:var(--chip);color:#222;font-size:16px;display:flex;align-items:center;justify-content:center;gap:10px}
+.bottom button.r{flex:none;width:52px;padding:0}
+.bottom svg{width:20px;height:20px;stroke:#222;fill:none;stroke-width:2}
+.nav{height:46px;display:flex;justify-content:space-around;align-items:center;color:var(--tx2);font-size:22px}
+.brand{font-size:11px;color:var(--tx2);text-align:center;padding:4px}
+</style>
+</head>
+<body>
+<div class="app">
+ <div class="editor" id="editor">
+  <h2>Demo editor</h2>
+  <div class="btns">
+   <button id="bm" class="on">Mobile</button><button id="bd">Desktop</button><button id="br">Reset data</button>
+  </div>
+  <div id="fields"></div>
+  <p style="color:var(--tx2);margin:8px 0 0">Fictional demo only. All names, venues and amounts are invented.</p>
+ </div>
+ <div class="stage"><div class="phone" id="phone"></div></div>
+</div>
+<script>
+const DEFAULTS={recipient:"jordan example",sender:"DEMOTIX Orders",event:"The Paper Lanterns - Night Tour",venue:"Riverside Demo Hall",date:"10/19/2026",time:"8:00 PM",orderDate:"Sep 1 2026",ref:"d3m0abc1",qty:2,type:"VIP",section:"101",row:"G",seats:"3-4",price:355.25,fees:76.46,taxes:64.88,delivery:"DEMOTIX Mobile ID - Free (Recommended)",payment:"Demo Wallet",greeting:"Dear",thanks:"Thank you for your order. Your DEMO confirmation number is DMX-000000. Please keep this number for future reference.",supportSite:"DEMOTIX.example",supportLabel:"Support",url:"https://www.demotix.example/venue/"};
+const FIELDS=[["recipient","Recipient name"],["sender","Sender name"],["event","Event title"],["venue","Venue"],["date","Event date"],["time","Event time"],["orderDate","Order date"],["ref","Reference number"],["qty","Ticket quantity","number"],["type","Ticket type"],["section","Section"],["row","Row"],["seats","Seats"],["price","Ticket price","number"],["fees","Service fees","number"],["taxes","Taxes","number"],["delivery","Delivery method"],["payment","Payment method"],["greeting","Greeting word"],["thanks","Order acknowledgement paragraph","textarea"],["supportSite","Support site name"],["supportLabel","Support link text"],["url","URL"]];
+let S={...DEFAULTS};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const m=n=>"$"+(Number(n)||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const ic={
+ back:'<path d="M19 12H5M12 19l-7-7 7-7"/>',
+ spark:'<path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/>',
+ arch:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 8v8M8 13l4 4 4-4"/>',
+ del:'<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/>',
+ mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+ more:'<circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/>',
+ reply:'<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 6 6v3"/>',
+ fwd:'<path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0-6 6v3"/>',
+ face:'<circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9.5v.5M15 9.5v.5"/>'};
+const svg=k=>`<svg viewBox="0 0 24 24">${ic[k]}</svg>`;
+function render(){
+ const sub=S.qty*S.price,total=sub+(+S.fees||0)+(+S.taxes||0);
+ const comp={
+  status:`<div class="status"><span>10:31</span><span class="r">96</span></div>`,
+  toolbar:`<div class="toolbar">${svg("back")}<div class="sp">${svg("spark")}${svg("arch")}${svg("del")}${svg("mail")}${svg("more")}</div></div>`,
+  sender:`<div class="sender"><div class="avatar"></div><div><div class="nm">${esc(S.sender)}</div><div class="to">to me &#8964;</div></div><div class="ic">${svg("face")}${svg("reply")}${svg("more")}</div></div>`,
+  content:`<div class="email">
+   <p style="margin-top:34px">${esc(S.greeting)} ${esc(S.recipient)} ,</p>
+   <p>${esc(S.thanks)}</p>
+   <p style="margin-bottom:6px">If you need the assistance of Customer Care please visit our ${esc(S.supportSite)} <span class="lk">${esc(S.supportLabel)}</span> page.</p>
+   <div class="kv"><div class="k">Order Date:</div><div class="v">${esc(S.orderDate)}</div></div>
+   <div class="kv"><div class="k">URL:</div><div class="v lk">${esc(S.url)}</div></div>
+   <div class="kv"><div class="k">Reference Number(s):</div><div class="v">${esc(S.ref)}</div></div>
+   <p style="margin:22px 0 6px">Order details for <b>${esc(S.event)}</b> at ${esc(S.venue)} scheduled on ${esc(S.date)} ${esc(S.time)}</p>
+   <div class="tw"><table><tr><th>Quantity</th><th>Type</th><th>Section</th><th>Row</th><th>Seats</th><th class="n">Price</th><th class="n">Total</th></tr>
+   <tr><td>${esc(S.qty)}</td><td>${esc(S.type)}</td><td>${esc(S.section)}</td><td>${esc(S.row)}</td><td>${esc(S.seats)}</td><td class="n">${m(S.price)}</td><td class="n">${m(sub)}</td></tr></table></div>
+   <p style="margin:16px 0 0">Method of Delivery: <b>${esc(S.delivery)}</b></p>
+   <div class="pay" style="margin-top:44px">
+    <div class="l"><span>Sub Total:</span><span>${m(sub)}</span></div>
+    <div class="l"><span>Service Fees:</span><span>${m(S.fees)}</span></div>
+    <div class="l"><span>Taxes:</span><span>${m(S.taxes)}</span></div>
+   </div>
+   <div class="sep" style="margin-left:41%"></div>
+   <div style="border-top:1px solid var(--dv);margin-left:41%"></div>
+   <div class="l charge" style="border:0;padding:0"><span>Grand Total:</span><span>${m(total)}</span></div>
+   <div class="charge"><span>Amount Charged To Your ${esc(S.payment)}:</span><span>${m(total)}</span></div>
+   <p style="margin:52px 0 0;font-weight:700">Additional Delivery Information</p>
+  </div>`,
+  bottom:`<div class="bottom"><button>${svg("reply")}Reply</button><button>${svg("fwd")}Forward</button><button class="r">${svg("face")}</button></div><div class="nav"><span>|||</span><span>&#9675;</span><span>&#8249;</span></div>`
+ };
+ $("phone").innerHTML=comp.status+comp.toolbar+`<div class="scroll">${comp.sender}${comp.content}</div>`+comp.bottom;
+}
+function build(){
+ $("fields").innerHTML=FIELDS.map(([k,l,t])=>`<label for="f_${k}">${l}</label>${t==="textarea"?`<textarea id="f_${k}" rows="4" style="width:100%;background:#111;color:#F5F5F5;border:1px solid #555;padding:6px;font:13px Arial,sans-serif">${esc(S[k])}</textarea>`:`<input id="f_${k}" type="${t||"text"}" step="any" value="${esc(S[k])}">`}`).join("");
+ FIELDS.forEach(([k,,t])=>$("f_"+k).addEventListener("input",e=>{S[k]=t==="number"?(parseFloat(e.target.value)||0):e.target.value;render();}));
+}
+$("br").onclick=()=>{S={...DEFAULTS};build();render();};
+$("bm").onclick=()=>{$("phone").classList.remove("desktop");$("bm").classList.add("on");$("bd").classList.remove("on");};
+$("bd").onclick=()=>{$("phone").classList.add("desktop");$("bd").classList.add("on");$("bm").classList.remove("on");};
+build();render();
+</script>
+</body>
+</html>
